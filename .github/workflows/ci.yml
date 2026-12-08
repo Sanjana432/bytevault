@@ -1,0 +1,49 @@
+name: Checks
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: dotnet run --project tests/ByteVault.Checks.csproj
+      - run: node --check wwwroot/app.js
+      - name: Exercise the terminal and audit endpoints
+        run: |
+          set -euo pipefail
+          workspace="$(mktemp -d)"
+          app=bin/Debug/net10.0/ByteVault.dll
+          dotnet "$app" demo "$workspace/demo" > "$workspace/demo.json"
+          id="$(node -p "require(process.argv[1]).second.id" "$workspace/demo.json")"
+          dotnet "$app" verify "$workspace/demo/store" "$id"
+          dotnet "$app" restore "$workspace/demo/store" "$id" "$workspace/restored"
+          cmp "$workspace/demo/source/notes.txt" "$workspace/restored/notes.txt"
+          dotnet "$app" serve "$workspace/demo/store" 8200 > "$workspace/server.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for attempt in {1..24}; do
+            if curl -fsS http://127.0.0.1:8200/api/audit > "$workspace/audit.json"; then break; fi
+            sleep 0.25
+          done
+          curl -fsS "http://127.0.0.1:8200/api/snapshots/$id" > "$workspace/selected.json"
+          curl -fsS http://127.0.0.1:8200/ > "$workspace/index.html"
+          node --input-type=commonjs - "$workspace" <<'JS'
+          const assert = require('node:assert/strict');
+          const { readFileSync } = require('node:fs');
+          const root = process.argv[2];
+          const audit = require(root + '/audit.json');
+          const selected = require(root + '/selected.json');
+          assert.equal(audit.totals.snapshots, 2);
+          assert.equal(audit.totals.missingChunks, 0);
+          assert.equal(selected.label, 'Updated checklist');
+          assert.equal(selected.files.length, 2);
+          assert.match(readFileSync(root + '/index.html', 'utf8'), /Snapshot audit/);
+          JS

@@ -1,0 +1,4 @@
+bin/
+obj/
+/vault-demo/
+*.log

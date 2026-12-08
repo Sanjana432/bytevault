@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ByteVault · Snapshot audit</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to snapshot audit</a>
+  <header><div><a href="/" aria-label="ByteVault home">ByteVault</a><span>Local archive</span></div></header>
+  <main id="main">
+    <div class="intro"><div><h1>Snapshot audit</h1><p>Inspect saved versions, reused chunks and storage needed to restore the archive.</p></div><button type="button" id="refresh" class="outline">Refresh archive</button></div>
+    <p id="status" role="status" aria-live="polite">Reading snapshot metadata…</p>
+    <section id="inventory" aria-label="Archive totals" aria-busy="true" hidden>
+      <div class="metrics" id="metrics"></div>
+      <section class="panel reuse" aria-labelledby="reuse-title">
+        <div><h2 id="reuse-title">Chunk reuse</h2><p id="reuse-caption"></p></div>
+        <div class="reuse-bar"><meter id="reuse-meter" min="0" max="1" value="0" aria-label="Unique referenced bytes as a share of snapshot bytes"></meter><p id="reuse-info"></p></div>
+      </section>
+    </section>
+    <div class="workspace" id="workspace" hidden>
+      <aside class="panel" aria-labelledby="snapshots-title">
+        <div class="panel-heading"><h2 id="snapshots-title">Snapshots</h2></div>
+        <ul id="snapshots" aria-label="Saved snapshots"></ul>
+      </aside>
+      <section class="panel detail" id="detail" aria-labelledby="detail-title" aria-busy="true">
+        <div class="panel-heading detail-heading"><div><h2 id="detail-title">Snapshot files</h2><p id="detail-meta"></p></div><label for="filter">Filter files <input type="search" id="filter" maxlength="120" placeholder="Search by path"></label></div>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable snapshot file inventory">
+          <table><thead><tr><th scope="col">Relative path</th><th scope="col">Bytes</th><th scope="col">Chunks</th></tr></thead><tbody id="files"></tbody></table>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
