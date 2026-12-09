@@ -49,3 +49,5 @@ node --check wwwroot/app.js
 ~~~
 
 The .NET checks use disposable directories to exercise chunk reuse, exact restore, content corruption, invalid metadata, existing targets, and linked entries. The GitHub workflow also restores the demo through the CLI and checks both HTTP endpoints and the dashboard.
+
+[Engineering walkthrough](ENGINEERING.md) covers a reproducible comparison, the expected evidence, and the model boundary.
